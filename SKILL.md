@@ -1,6 +1,6 @@
 ---
 name: deckcaster
-description: Safely plan, implement, diagnose, and roll back SteamOS or Bazzite plus Windows dual boot on handheld PCs such as Steam Deck, ROG Ally, ROG Ally X, and ROG Xbox Ally. Use for SSH inventory, GPT resizing, Ventoy/WinPE media, WIM deployment, isolated Windows ESP setup, BCDBoot and efibootmgr repair, SteamOS-first boot ordering, Windows NTFS access, Windows Steam library placement such as C:\SteamLibrary, shared Steam libraries, Content file locked errors, recovery, and installation reports.
+description: Safely plan, implement, diagnose, and roll back SteamOS or Bazzite plus Windows dual boot on handheld PCs such as Steam Deck, ROG Ally, ROG Ally X, and ROG Xbox Ally. Use for SSH inventory, GPT resizing, Ventoy/WinPE media, WIM deployment, isolated Windows ESP setup, BCDBoot and efibootmgr repair, SteamOS-first boot ordering, Windows NTFS access, Windows Steam library placement such as C:\SteamLibrary, shared Steam libraries, Content file locked errors, Decky Loader installation or recovery, and installation reports.
 ---
 
 # DeckCaster
@@ -19,7 +19,19 @@ Treat every handheld as a unique storage system. Discover first, bind every muta
 - Do not delete stale or duplicate UEFI entries until both operating systems have booted natively and their loader paths are known.
 - Before Linux mounts a Windows-managed NTFS volume read-write, disable Windows hibernation/Fast Startup and verify a clean full shutdown.
 - Treat a shared NTFS Steam library as unsupported. Preserve Proton prefixes on a Linux filesystem and warn about filename, locking, and update risks.
+- Treat Decky Loader and every Decky plugin as third-party code. Prefer stable, version-pinned upstream assets, preserve its complete state before mutation, and verify both the service and Steam frontend attachment.
 - Never persist passwords, tokens, or private keys. Inventory necessarily exposes host and device identifiers; treat raw output as sensitive working data and redact hostnames, IPs, serials, UUIDs, and user paths before reports, commits, or publication.
+
+## Multi-command interface
+
+Route requests through one of these commands instead of loading every workflow:
+
+- `inventory` — discover a host and bind the target disk.
+- `preflight` — enforce backup, identity, capacity, and physical-layout gates.
+- `prepare-media` — stage and verify Ventoy, ISO, WinPE, and WIM media.
+- `deploy-windows` — apply the accepted Windows and UEFI plan.
+- `steam-ntfs` — mount or diagnose the optional Windows-backed Steam library.
+- `decky status|preflight|backup|install-staged|rollback-loader|logs` — inspect, install, update, recover, or diagnose Decky without piping an unreviewed network response into a root shell.
 
 ## Route the request
 
@@ -30,6 +42,7 @@ Treat every handheld as a unique storage system. Discover first, bind every muta
 - For NTFS mounting or Steam storage: read `references/steam-ntfs.md`, then require the identity-bound `scripts/deckcaster-ntfs-preflight.sh` check before enabling read-write access.
 - For replacing Steam's Windows game-content location with `C:\SteamLibrary`: read `references/steam-ntfs.md`; distinguish the Steam client installation from its game library, and use the third-party same-drive registration tool only when Steam's own Storage UI refuses the location.
 - For a Steam move failure: run `scripts/deckcaster-diagnose-steam-move.sh` before retrying, deleting partial files, or changing permissions.
+- For Decky Loader installation, update, a missing Quick Access tab, service recovery, or slow on-device downloads: read `references/decky-loader.md`, then use the appropriate `scripts/deckcaster-decky.sh` subcommand.
 - For a comparable tested layout: read `references/rog-xbox-ally-x-case-study.md`; use its numbers only as an example.
 - For source-backed guidance: read `references/sources.md` and prefer current primary documentation.
 
@@ -74,9 +87,11 @@ Stop and request direction when:
 - `scripts/deckcaster-preflight.sh` — identity-bound capacity and physical right-edge gate before Linux shrink.
 - `scripts/deckcaster-ntfs-preflight.sh` — post-install identity, physical-order, and unmounted NTFS cleanliness gate.
 - `scripts/deckcaster-diagnose-steam-move.sh` — read-only diagnosis of Steam library moves and `compatdata` locking.
+- `scripts/deckcaster-decky.sh` — multi-command Decky status, preflight, backup, staged installation, rollback, and log helper.
 - `references/installation-media.md` — guarded macOS/Linux USB inventory, WIM staging, hashing, and handoff.
 - `references/workflow.md` — detailed dual-boot implementation sequence and command templates.
 - `references/recovery.md` — backup, boot-order recovery, rollback, and Windows removal.
 - `references/steam-ntfs.md` — unsupported NTFS-sharing branch and Steam-specific pitfalls.
+- `references/decky-loader.md` — version-pinned Decky workflow, Mac relay path, verification, and recovery.
 - `references/rog-xbox-ally-x-case-study.md` — sanitized end-to-end case study from a tested 1 TB device.
 - `references/sources.md` — primary and community references.
