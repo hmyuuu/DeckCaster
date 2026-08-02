@@ -34,6 +34,7 @@ The source WIM did not contain `winre.wim`, so an empty recovery partition would
 6. Created a disk-backed Windows UEFI entry while keeping SteamOS first.
 7. Windows first boot created a standard Windows entry and promoted it; restored SteamOS first after returning to Linux.
 8. Disabled hibernation, verified clean NTFS state, then added an optional persistent NTFS Steam library.
+9. Registered `C:\SteamLibrary` on Windows when Steam rejected a second same-drive library, then selected and verified that location for future installs in Steam's Storage settings.
 
 ## Lessons
 
@@ -42,6 +43,7 @@ The source WIM did not contain `winre.wim`, so an empty recovery partition would
 - BCDBoot behavior and first-boot Windows NVRAM behavior are distinct; verify both.
 - `BootNext` is safer than changing the permanent default for a first test.
 - A persistent NTFS library can work, but remains unsupported under Proton.
+- The LostDragonist tool adds a same-drive library entry; Steam's Storage settings still own default-library selection and verification.
 - A broad destination `compatdata` link causes Steam Move Folder to self-copy existing Proton prefixes and emit `Content file locked` at `config_info`.
 - Manual game migration must checksum the payload, move the app mapping, preserve a rollback copy, and validate Cloud saves before cleanup.
 

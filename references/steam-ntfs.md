@@ -5,9 +5,10 @@
 1. Support boundary
 2. Safe mount pattern
 3. Steam library layout
-4. Proton prefix strategy
-5. Content file locked
-6. Operational rules
+4. Windows-side `C:\SteamLibrary` default
+5. Proton prefix strategy
+6. Content file locked
+7. Operational rules
 
 ## 1. Support boundary
 
@@ -56,7 +57,31 @@ Create:
 
 Stop Steam before editing `libraryfolders.vdf`. Back it up and restart Steam after registration. Verify acceptance in `logs/content_log.txt`, not only in the UI.
 
-## 4. Proton prefix strategy
+## 4. Windows-side `C:\SteamLibrary` default
+
+Keep the Steam client installation and the game-content library separate. Leaving the client under its existing installation directory does not require games to remain under that directory. Use the canonical Windows path `C:\SteamLibrary`; `C://SteamLibrary` is a non-canonical spelling of the same intent. When Linux mounts that Windows volume, the same directory appears as `<mountpoint>/SteamLibrary`.
+
+Prefer Steam's supported workflow first:
+
+1. Start Steam on Windows and open **Settings > Storage**.
+2. Use the add-library control to create or select `C:\SteamLibrary`.
+3. Select `C:\SteamLibrary` as the default for future installations if the current client exposes that control.
+4. Start a test installation and verify that its destination is `C:\SteamLibrary` before downloading game data.
+
+If Steam refuses to add a second library on `C:` or insists on the client directory, use [LostDragonist/steam-library-setup-tool](https://github.com/LostDragonist/steam-library-setup-tool) only as a third-party registration workaround:
+
+1. Download or build it only from the upstream repository; do not use an unrelated repackaged executable.
+2. Exit Steam completely, including its notification-area process.
+3. Locate the actual Steam installation and manually copy both `config\libraryfolders.vdf` and `steamapps\libraryfolders.vdf` to an external rollback location.
+4. Run the tool and add exactly `C:\SteamLibrary`. Require `C:\SteamLibrary\steamapps` to exist afterward.
+5. Cancel if the tool cannot create its own `.bak` files. Do not accept its option to continue without backups.
+6. Restart Steam, open **Settings > Storage**, and verify that `C:\SteamLibrary` appears.
+7. Use Steam's current default-library control, when available, to select `C:\SteamLibrary`; the tool registers a library but does not implement Steam's default-selection UI.
+8. Start a test installation and confirm that Steam preselects `C:\SteamLibrary`. If it does not, select that library explicitly rather than assuming the configuration succeeded.
+
+For rollback, exit Steam and either remove only the new library through **Settings > Storage** or restore both saved VDF files. Do not delete `C:\SteamLibrary` until Steam reports no installed games there and any saves or local-only data have been backed up.
+
+## 5. Proton prefix strategy
 
 Keep `compatdata` on a native Linux filesystem such as ext4 or Btrfs when possible. A broad link such as:
 
@@ -68,7 +93,7 @@ works better for fresh installs directly into the NTFS library than for moving e
 
 Shader caches may remain on the native Linux filesystem. Back up Cloud metadata and saves before changing prefix placement.
 
-## 5. Content file locked
+## 6. Content file locked
 
 Run:
 
@@ -99,7 +124,7 @@ For an existing Proton game, use a transactional manual migration:
 
 Do not generalize an app-specific migration script without parameterizing app ID, install directory, manifest, source/target libraries, and rollback paths.
 
-## 6. Operational rules
+## 7. Operational rules
 
 - Fully shut Windows down before returning to Linux.
 - Never force-mount a hibernated NTFS volume read-write.

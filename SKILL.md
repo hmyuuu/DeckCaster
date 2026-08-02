@@ -1,6 +1,6 @@
 ---
 name: deckcaster
-description: Safely plan, implement, diagnose, and roll back SteamOS or Bazzite plus Windows dual boot on handheld PCs such as Steam Deck, ROG Ally, ROG Ally X, and ROG Xbox Ally. Use for SSH inventory, GPT resizing, Ventoy/WinPE media, WIM deployment, isolated Windows ESP setup, BCDBoot and efibootmgr repair, SteamOS-first boot ordering, Windows NTFS access, shared Steam libraries, Content file locked errors, recovery, and installation reports.
+description: Safely plan, implement, diagnose, and roll back SteamOS or Bazzite plus Windows dual boot on handheld PCs such as Steam Deck, ROG Ally, ROG Ally X, and ROG Xbox Ally. Use for SSH inventory, GPT resizing, Ventoy/WinPE media, WIM deployment, isolated Windows ESP setup, BCDBoot and efibootmgr repair, SteamOS-first boot ordering, Windows NTFS access, Windows Steam library placement such as C:\SteamLibrary, shared Steam libraries, Content file locked errors, recovery, and installation reports.
 ---
 
 # DeckCaster
@@ -28,6 +28,7 @@ Treat every handheld as a unique storage system. Discover first, bind every muta
 - For USB, WIM, or WinPE preparation: read `references/installation-media.md` before writing any removable device.
 - For WIM deployment, partition, BCDBoot, or UEFI work: read `references/workflow.md` and `references/recovery.md`.
 - For NTFS mounting or Steam storage: read `references/steam-ntfs.md`, then require the identity-bound `scripts/deckcaster-ntfs-preflight.sh` check before enabling read-write access.
+- For replacing Steam's Windows game-content location with `C:\SteamLibrary`: read `references/steam-ntfs.md`; distinguish the Steam client installation from its game library, and use the third-party same-drive registration tool only when Steam's own Storage UI refuses the location.
 - For a Steam move failure: run `scripts/deckcaster-diagnose-steam-move.sh` before retrying, deleting partial files, or changing permissions.
 - For a comparable tested layout: read `references/rog-xbox-ally-x-case-study.md`; use its numbers only as an example.
 - For source-backed guidance: read `references/sources.md` and prefer current primary documentation.
@@ -43,7 +44,7 @@ Treat every handheld as a unique storage system. Discover first, bind every muta
 7. **Deploy Windows** — In WinPE, assign letters by label and byte size. Apply the intended WIM index with DISM and direct BCDBoot only to the verified Windows ESP.
 8. **Register UEFI** — Reboot Linux first, verify all identifiers, create a disk-backed Windows entry, preserve Linux first, and test Windows with a one-time selection.
 9. **Stabilize** — Complete Windows setup, drivers, updates, activation checks, and `powercfg.exe /hibernate off`; then fully shut down and verify Linux again.
-10. **Integrate optionally** — Add NTFS automount, a shared Steam library, or rEFInd only after native boot paths are stable and separately backed up.
+10. **Integrate optionally** — Configure the Windows content library, NTFS automount, a shared Steam library, or rEFInd only after native boot paths are stable and separately backed up.
 
 ## Mutation discipline
 
