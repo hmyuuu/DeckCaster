@@ -1,6 +1,6 @@
 ---
 name: deckcaster
-description: Safely plan, implement, diagnose, and roll back SteamOS or Bazzite plus Windows dual boot on handheld PCs such as Steam Deck, ROG Ally, ROG Ally X, and ROG Xbox Ally. Use for SSH inventory, GPT resizing, Ventoy/WinPE media, WIM deployment, isolated Windows ESP setup, BCDBoot and efibootmgr repair, SteamOS-first boot ordering, Windows NTFS access, Windows Steam library placement such as C:\SteamLibrary, shared Steam libraries, Content file locked errors, Decky Loader installation or recovery, and installation reports.
+description: Safely plan, implement, diagnose, and roll back SteamOS or Bazzite plus Windows dual boot on handheld PCs such as Steam Deck, ROG Ally, ROG Ally X, and ROG Xbox Ally. Use for SSH inventory, GPT resizing, Ventoy/WinPE media, WIM deployment, isolated Windows ESP setup, BCDBoot and efibootmgr repair, SteamOS-first boot ordering, Windows NTFS access, SteamOS upgrades dropping an NTFS automount, Windows Steam library placement such as C:\SteamLibrary, shared Steam libraries, Content file locked errors, Decky Loader installation or recovery, and installation reports.
 ---
 
 # DeckCaster
@@ -31,6 +31,7 @@ Route requests through one of these commands instead of loading every workflow:
 - `prepare-media` — stage and verify Ventoy, ISO, WinPE, and WIM media.
 - `deploy-windows` — apply the accepted Windows and UEFI plan.
 - `steam-ntfs` — mount or diagnose the optional Windows-backed Steam library.
+- `steam-ntfs automount status|install|audit-upgrade` — inspect, install, and prove reboot- and atomic-update-persistent SteamOS NTFS automount configuration.
 - `decky status|preflight|backup|install-staged|rollback-loader|logs` — inspect, install, update, recover, or diagnose Decky without piping an unreviewed network response into a root shell.
 
 ## Route the request
@@ -40,6 +41,7 @@ Route requests through one of these commands instead of loading every workflow:
 - For USB, WIM, or WinPE preparation: read `references/installation-media.md` before writing any removable device.
 - For WIM deployment, partition, BCDBoot, or UEFI work: read `references/workflow.md` and `references/recovery.md`.
 - For NTFS mounting or Steam storage: read `references/steam-ntfs.md`, then require the identity-bound `scripts/deckcaster-ntfs-preflight.sh` check before enabling read-write access.
+- When an NTFS library disappears after a SteamOS update: compare active `/etc/fstab` with `/etc/previous/fstab`, then use `scripts/deckcaster-steamos-automount.sh`; never copy the entire previous-slot `/etc` tree into the current slot.
 - For replacing Steam's Windows game-content location with `C:\SteamLibrary`: read `references/steam-ntfs.md`; distinguish the Steam client installation from its game library, and use the third-party same-drive registration tool only when Steam's own Storage UI refuses the location.
 - For a Steam move failure: run `scripts/deckcaster-diagnose-steam-move.sh` before retrying, deleting partial files, or changing permissions.
 - For Decky Loader installation, update, a missing Quick Access tab, service recovery, or slow on-device downloads: read `references/decky-loader.md`, then use the appropriate `scripts/deckcaster-decky.sh` subcommand.
@@ -86,6 +88,7 @@ Stop and request direction when:
 - `scripts/deckcaster-inventory.sh` — read-only host, disk, mount, and UEFI inventory.
 - `scripts/deckcaster-preflight.sh` — identity-bound capacity and physical right-edge gate before Linux shrink.
 - `scripts/deckcaster-ntfs-preflight.sh` — post-install identity, physical-order, and unmounted NTFS cleanliness gate.
+- `scripts/deckcaster-steamos-automount.sh` — guarded SteamOS NTFS automount status, installation, reboot verification, and atomic-update preservation audit.
 - `scripts/deckcaster-diagnose-steam-move.sh` — read-only diagnosis of Steam library moves and `compatdata` locking.
 - `scripts/deckcaster-decky.sh` — multi-command Decky status, preflight, backup, staged installation, rollback, and log helper.
 - `references/installation-media.md` — guarded macOS/Linux USB inventory, WIM staging, hashing, and handoff.

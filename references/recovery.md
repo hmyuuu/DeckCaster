@@ -55,6 +55,10 @@ Before read-write Linux access:
 
 Use `nofail` for optional NTFS fstab entries so an unavailable Windows volume cannot prevent Linux from booting.
 
+On SteamOS builds that support `/etc/atomic-update.conf.d/*.conf`, preserve only `/etc/fstab` with a dedicated drop-in and prove it with `scripts/deckcaster-steamos-automount.sh audit-upgrade`. If a slot transition already removed the active entry, treat `/etc/previous/fstab` as evidence and a recovery source, not as a file to restore wholesale. Revalidate the partition and copy only the reviewed NTFS block.
+
+Keep the pre-change `fstab` and whether the dedicated keep-rule previously existed in a persistent backup directory. Before rollback, stop Steam and unmount the NTFS volume; restore those two files from the checkpoint, reload systemd, and verify native Linux boot before deleting any library data.
+
 ## 4. Remove Windows cleanly
 
 Only after Linux boots independently and backups are current:

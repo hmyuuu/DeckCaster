@@ -36,6 +36,7 @@ The source WIM did not contain `winre.wim`, so an empty recovery partition would
 8. Disabled hibernation, verified clean NTFS state, then added an optional persistent NTFS Steam library.
 9. Registered `C:\SteamLibrary` on Windows when Steam rejected a second same-drive library, then selected and verified that location for future installs in Steam's Storage settings.
 10. Updated an active but UI-invisible Decky installation through a Mac-relayed, digest-verified stable loader and same-tag service unit; preserved all plugins and verified Steam Quick Access attachment from logs.
+11. After a SteamOS A/B slot update moved the custom fstab entry into `/etc/previous/fstab`, restored only the verified NTFS block and added a narrow atomic-update keep-rule for `/etc/fstab`; passed the updater dry-run, reboot, automount, Steam-path, and deck-user write tests.
 
 ## Lessons
 
@@ -48,5 +49,6 @@ The source WIM did not contain `winre.wim`, so an empty recovery partition would
 - A running Decky backend does not prove the Quick Access tab loaded. Verify the version, digest, service, ports, frontend log, and visible tab separately.
 - A broad destination `compatdata` link causes Steam Move Folder to self-copy existing Proton prefixes and emit `Content file locked` at `config_info`.
 - Manual game migration must checksum the payload, move the app mapping, preserve a rollback copy, and validate Cloud saves before cleanup.
+- A normal fstab automount can survive reboots yet still disappear at an atomic slot update unless `/etc/fstab` is explicitly listed in SteamOS's supported keep-list drop-in. Audit the updater and reboot-test both layers.
 
 No passwords, host addresses, serials, user paths, or device UUIDs from the tested machine belong in a reusable implementation.

@@ -4,11 +4,12 @@
 
 1. Support boundary
 2. Safe mount pattern
-3. Steam library layout
-4. Windows-side `C:\SteamLibrary` default
-5. Proton prefix strategy
-6. Content file locked
-7. Operational rules
+3. SteamOS atomic-update persistence
+4. Steam library layout
+5. Windows-side `C:\SteamLibrary` default
+6. Proton prefix strategy
+7. Content file locked
+8. Operational rules
 
 ## 1. Support boundary
 
@@ -46,7 +47,54 @@ UUID=<NTFS_UUID> <mountpoint> ntfs3 rw,nofail,x-systemd.automount,x-systemd.devi
 
 The single-user `umask=0077` example avoids granting every local account access. If multiple users need the volume, design explicit groups or permissions instead of changing it to `umask=000`. Back up `/etc/fstab`, validate with `findmnt --verify`, reload systemd, mount, write-test as the intended desktop user, and reboot-test. Re-enable SteamOS read-only protection after editing. Prefer this scoped configuration over weakening global UDisks Polkit policy.
 
-## 3. Steam library layout
+Use the guarded installer on SteamOS after `deckcaster-ntfs-preflight.sh` passes:
+
+```bash
+sudo scripts/deckcaster-steamos-automount.sh install \
+  --device '<verified-ntfs-device>' \
+  --expected-ntfs-bytes '<exact-bytes>' \
+  --expected-ntfs-uuid '<ntfs-uuid>' \
+  --expected-ntfs-partuuid '<ntfs-partuuid>' \
+  --expected-ntfs-label '<ntfs-label>' \
+  --mountpoint '<absolute-mountpoint>' \
+  --user '<desktop-user>' \
+  --backup-dir '<new-persistent-backup-dir>' \
+  --execute
+```
+
+The installer refuses an identity mismatch, unexpected existing entry, mounted unmanaged volume, unsafe NTFS state, missing SteamOS update interface, reused backup directory, or mutation without `--execute`.
+
+## 3. SteamOS atomic-update persistence
+
+SteamOS atomic updates preserve only selected `/etc` changes. On builds that expose `/usr/lib/rauc/atomic-update-keep.conf`, add one narrow drop-in:
+
+```text
+# /etc/atomic-update.conf.d/deckcaster-windows-mount.conf
+/etc/fstab
+```
+
+Do not preserve `/etc/**`; that can shadow vendor fixes. Do not copy all of `/etc/previous` after an update. If the NTFS entry disappears, compare `/etc/fstab` with `/etc/previous/fstab`, verify the live NTFS identity and cleanliness again, and restore only the reviewed mount block.
+
+Run Valve's on-device preservation audit as root:
+
+```bash
+sudo scripts/deckcaster-steamos-automount.sh audit-upgrade
+```
+
+Pass only when the generated include list contains `/fstab` and the discarded-file report does not contain the exact active path `/etc/fstab`. An `/etc/previous/fstab` discard report is expected and is not evidence that the active file will be lost.
+
+After installation, reboot and require all of these:
+
+- a new boot ID;
+- the keep-rule and fstab block still present;
+- the generated `.automount` unit active;
+- the NTFS mount reporting `rw` after access or Steam triggers it;
+- a create/delete write test by the intended desktop user;
+- Steam still registering the same `<mountpoint>/SteamLibrary` path.
+
+For mountpoints below volatile `/run`, create the path before same-boot `findmnt --verify`. The generated systemd automount recreates it on later boots.
+
+## 4. Steam library layout
 
 Create:
 
@@ -57,7 +105,7 @@ Create:
 
 Stop Steam before editing `libraryfolders.vdf`. Back it up and restart Steam after registration. Verify acceptance in `logs/content_log.txt`, not only in the UI.
 
-## 4. Windows-side `C:\SteamLibrary` default
+## 5. Windows-side `C:\SteamLibrary` default
 
 Keep the Steam client installation and the game-content library separate. Leaving the client under its existing installation directory does not require games to remain under that directory. Use the canonical Windows path `C:\SteamLibrary`; `C://SteamLibrary` is a non-canonical spelling of the same intent. When Linux mounts that Windows volume, the same directory appears as `<mountpoint>/SteamLibrary`.
 
@@ -81,7 +129,7 @@ If Steam refuses to add a second library on `C:` or insists on the client direct
 
 For rollback, exit Steam and either remove only the new library through **Settings > Storage** or restore both saved VDF files. Do not delete `C:\SteamLibrary` until Steam reports no installed games there and any saves or local-only data have been backed up.
 
-## 5. Proton prefix strategy
+## 6. Proton prefix strategy
 
 Keep `compatdata` on a native Linux filesystem such as ext4 or Btrfs when possible. A broad link such as:
 
@@ -93,7 +141,7 @@ works better for fresh installs directly into the NTFS library than for moving e
 
 Shader caches may remain on the native Linux filesystem. Back up Cloud metadata and saves before changing prefix placement.
 
-## 6. Content file locked
+## 7. Content file locked
 
 Run:
 
@@ -124,7 +172,7 @@ For an existing Proton game, use a transactional manual migration:
 
 Do not generalize an app-specific migration script without parameterizing app ID, install directory, manifest, source/target libraries, and rollback paths.
 
-## 7. Operational rules
+## 8. Operational rules
 
 - Fully shut Windows down before returning to Linux.
 - Never force-mount a hibernated NTFS volume read-write.
