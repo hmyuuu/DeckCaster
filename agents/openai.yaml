@@ -1,0 +1,4 @@
+interface:
+  display_name: "DeckCaster"
+  short_description: "Safely build and maintain handheld dual boots"
+  default_prompt: "Use $deckcaster to inspect this SteamOS handheld and plan a guarded Windows dual-boot workflow."
